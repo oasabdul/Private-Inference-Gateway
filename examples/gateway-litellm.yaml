@@ -1,0 +1,40 @@
+# The gateway is a pass-through here. LiteLLM owns provider translation, model
+# mapping, and its own health semantics. Set LITELLM_MASTER_KEY in the
+# environment; the committed default is an obvious non-secret placeholder.
+apiVersion: pai/v1
+kind: GatewayConfig
+metadata:
+  name: private-inference-litellm
+spec:
+  server:
+    host: 0.0.0.0
+    port: 8080
+    max_body_bytes: 1048576
+    request_timeout_seconds: 120
+  auth:
+    enabled: true
+    mode: local
+    keys_file: keys.example.yaml
+  routing:
+    strategy: priority
+    health_check_interval_seconds: 15
+    health_check_timeout_seconds: 3
+  limits:
+    default_rate_limit_per_minute: 60
+    default_max_input_chars: 100000
+    default_max_output_tokens: 8192
+    collect_stream_usage: true
+  metering:
+    enabled: false
+  models:
+    - alias: chat
+      backend: litellm
+      upstream: ${LITELLM_UPSTREAM_URL:-http://127.0.0.1:4000}
+      health_path: /health
+      priority: 10
+      timeout_seconds: 120
+      max_retries: 0
+      headers:
+        Authorization: "Bearer ${LITELLM_MASTER_KEY:-local-dev-placeholder}"
+      upstream_model: qwen25-7b-instruct
+      runtime: litellm

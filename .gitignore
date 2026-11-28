@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.so
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+*.local.yaml
+keys.local.yaml
+keys.yaml
+!examples/keys.example.yaml
+
+# Local runtime output
+*.log
+demo-output/
+.DS_Store
+.idea/
+.vscode/
+
+# Docker
+.docker/

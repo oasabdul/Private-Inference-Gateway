@@ -1,0 +1,50 @@
+apiVersion: pai/v1
+kind: GatewayConfig
+metadata:
+  name: private-inference-ha
+spec:
+  server:
+    host: 0.0.0.0
+    port: 8080
+    max_body_bytes: 1048576
+    request_timeout_seconds: 120
+    shutdown_grace_seconds: 30
+  auth:
+    enabled: true
+    mode: local
+    keys_file: keys.example.yaml
+    cache_ttl_seconds: 30
+  routing:
+    strategy: priority
+    health_check_interval_seconds: 10
+    unhealthy_cooldown_seconds: 30
+    health_check_timeout_seconds: 3
+    failure_threshold: 2
+    least_errors_window: 50
+  limits:
+    default_rate_limit_per_minute: 60
+    default_max_input_chars: 100000
+    default_max_output_tokens: 8192
+  metering:
+    enabled: false
+  observability:
+    otel_enabled: false
+  models:
+    - alias: chat
+      backend: openai
+      upstream: ${GATEWAY_PRIMARY_URL:-http://127.0.0.1:8001}
+      health_path: /health
+      priority: 10
+      weight: 1
+      timeout_seconds: 120
+      max_retries: 1
+      runtime: vllm
+    - alias: chat
+      backend: openai
+      upstream: ${GATEWAY_BACKUP_URL:-http://127.0.0.1:8002}
+      health_path: /health
+      priority: 20
+      weight: 1
+      timeout_seconds: 120
+      max_retries: 0
+      runtime: vllm

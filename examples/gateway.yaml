@@ -1,0 +1,81 @@
+apiVersion: pai/v1
+kind: GatewayConfig
+metadata:
+  name: private-inference-demo
+spec:
+  server:
+    host: 0.0.0.0
+    port: 8080
+    max_body_bytes: 1048576
+    request_timeout_seconds: 60
+    shutdown_grace_seconds: 10
+  auth:
+    enabled: true
+    mode: local
+    keys_file: ${GATEWAY_KEYS_FILE:-keys.example.yaml}
+    cache_ttl_seconds: 30
+  routing:
+    strategy: priority
+    health_check_interval_seconds: 10
+    unhealthy_cooldown_seconds: 30
+    health_check_timeout_seconds: 2
+    failure_threshold: 2
+    least_errors_window: 50
+  limits:
+    default_rate_limit_per_minute: 60
+    default_tenant_rate_limit_per_minute: 0
+    default_max_input_chars: 100000
+    default_max_output_tokens: 4096
+    max_messages: 128
+    max_choices: 8
+    rate_limit_backend: ${GATEWAY_RATE_LIMIT_BACKEND:-memory}
+    redis_url: ${REDIS_URL:-redis://127.0.0.1:6379/0}
+    collect_stream_usage: true
+  metering:
+    enabled: false
+    url: http://inference-usage-metering:8081
+    timeout_seconds: 2
+    retry_attempts: 2
+    queue_size: 1000
+    emit_usage_unavailable: true
+  observability:
+    otel_enabled: false
+    otlp_endpoint: http://otel-collector:4318
+  model_metadata:
+    - alias: chat
+      display_name: Private Chat
+      owned_by: private-inference
+      created: 0
+      capabilities: ["chat"]
+    - alias: completions
+      display_name: Private Completions
+      owned_by: private-inference
+      created: 0
+      capabilities: ["completions"]
+  models:
+    - alias: chat
+      backend: openai
+      upstream: ${GATEWAY_UPSTREAM_URL:-http://127.0.0.1:8001}
+      health_path: /health
+      priority: 10
+      weight: 1
+      timeout_seconds: 60
+      connect_timeout_seconds: 5
+      read_timeout_seconds: 60
+      write_timeout_seconds: 30
+      pool_timeout_seconds: 5
+      max_retries: 0
+      headers: {}
+      upstream_model: mock-chat
+      runtime: mock
+    - alias: completions
+      backend: openai
+      upstream: ${GATEWAY_UPSTREAM_URL:-http://127.0.0.1:8001}
+      health_path: /health
+      priority: 10
+      weight: 1
+      timeout_seconds: 60
+      max_retries: 0
+      headers: {}
+      upstream_model: mock-completions
+      runtime: mock

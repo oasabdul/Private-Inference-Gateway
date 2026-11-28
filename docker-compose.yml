@@ -1,0 +1,91 @@
+name: private-inference-gateway
+
+services:
+  mock-upstream:
+    build: .
+    image: private-inference-gateway:0.1.0
+    command:
+      - python
+      - -m
+      - uvicorn
+      - examples.mock_upstream:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+      - --log-level
+      - warning
+      - --no-access-log
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3).getcode() == 200 else 1)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  gateway:
+    build: .
+    image: private-inference-gateway:0.1.0
+    depends_on:
+      mock-upstream:
+        condition: service_healthy
+    environment:
+      PAI_CONFIG_FILE: /etc/pai/gateway.yaml
+      PAI_LOG_LEVEL: ${PAI_LOG_LEVEL:-info}
+      PAI_LOG_FORMAT: ${PAI_LOG_FORMAT:-json}
+      GATEWAY_UPSTREAM_URL: http://mock-upstream:8001
+      GATEWAY_KEYS_FILE: /etc/pai/keys.yaml
+      GATEWAY_RATE_LIMIT_BACKEND: ${GATEWAY_RATE_LIMIT_BACKEND:-memory}
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./examples/gateway.yaml:/etc/pai/gateway.yaml:ro
+      - ${GATEWAY_KEYS_MOUNT:-./examples/keys.example.yaml}:/etc/pai/keys.yaml:ro
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/ready', timeout=3).getcode() == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    profiles: ["redis"]
+    command: ["redis-server", "--appendonly", "no"]
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    profiles: ["observability"]
+    depends_on:
+      - gateway
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle=false
+
+volumes:
+  prometheus-data:

@@ -1,0 +1,115 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "private-inference-gateway"
+version = "0.1.0"
+description = "OpenAI-compatible gateway for privately hosted inference"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Abdul Rahman", email = "190158228+oasabdul@users.noreply.github.com" }]
+keywords = ["inference", "gateway", "openai", "llm", "private-ai"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Web Environment",
+  "Framework :: FastAPI",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+]
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "httpx>=0.27,<1",
+  "pydantic>=2.8,<3",
+  "PyYAML>=6.0,<7",
+  "argon2-cffi>=23.1,<26",
+  "prometheus-client>=0.20,<1",
+  "click>=8.1,<9",
+]
+
+[project.optional-dependencies]
+redis = ["redis>=5.0,<7"]
+otel = [
+  "opentelemetry-api>=1.25,<2",
+  "opentelemetry-sdk>=1.25,<2",
+  "opentelemetry-exporter-otlp-proto-http>=1.25,<2",
+  "opentelemetry-instrumentation-fastapi>=0.46b0,<1",
+]
+dev = [
+  "pytest>=8.2,<9",
+  "pytest-asyncio>=0.23,<1",
+  "respx>=0.21,<1",
+  "ruff>=0.6,<1",
+  "mypy>=1.11,<2",
+  "types-PyYAML>=6.0,<7",
+  "uvicorn>=0.30,<1",
+  "pip-audit>=2.7,<3",
+]
+
+[project.scripts]
+inference-gateway = "private_inference_gateway.cli:main"
+
+[project.urls]
+Documentation = "https://github.com/oasabdul/private-inference-gateway#readme"
+Repository = "https://github.com/oasabdul/private-inference-gateway"
+Security = "https://github.com/oasabdul/private-inference-gateway/blob/main/SECURITY.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/private_inference_gateway"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/examples",
+  "/docs",
+  "/VERSION",
+  "/README.md",
+  "/LICENSE",
+  "/CHANGELOG.md",
+  "/SECURITY.md",
+  "/CONTRIBUTING.md",
+  "/Makefile",
+  "/.env.example",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+markers = [
+  "integration: requires Docker, Redis, or a real network service; excluded by default",
+  "gpu: requires NVIDIA hardware; never required for basic contribution",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv", "build", "dist", ".git"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF"]
+ignore = ["E501", "B008", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["private_inference_gateway"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["SIM117"]
+"examples/*" = ["T201"]
+
+[tool.mypy]
+python_version = "3.11"
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+files = ["src"]

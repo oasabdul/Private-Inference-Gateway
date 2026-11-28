@@ -1,0 +1,19 @@
+# Example key file. The hash below has no known plaintext: it was generated
+# from a random throwaway value that was not retained. Generate your own key
+# with:
+#
+#   printf '%s\n' "$MY_KEY" | inference-gateway hash-key \
+#     --tenant-id tenant-acme --models chat,completions --output keys.yaml
+#
+# The demo (examples/demo.sh) writes a temporary key file instead of using this
+# one. Never commit a plaintext API key.
+apiVersion: pai/v1
+kind: APIKeyFile
+keys:
+  - key_id: key_0123456789abcdef0123456789abcdef
+    tenant_id: tenant-example
+    key_hash: "$argon2id$v=19$m=65536,t=3,p=4$gqwZpd24o0/Pi717TiSooA$AW20q3t9pgzrANv37Ha2GxiO0sp1zI2MwUncZvEgRgc"
+    expires_at: "2035-01-01T00:00:00Z"
+    revoked: false
+    models: ["chat", "completions"]
+    rate_limit_per_minute: 120
