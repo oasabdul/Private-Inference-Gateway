@@ -36,7 +36,7 @@ compose-config:
 
 keys:
 	@test -f keys.local.yaml || $(UV) run inference-gateway hash-key \
-		--tenant_id tenant_local --models chat,completions \
+		--tenant-id tenant_local --models chat,completions \
 		--output keys.local.yaml
 	@echo "Key file: keys.local.yaml"
 	@echo "Set GATEWAY_KEYS_MOUNT=./keys.local.yaml for docker compose."

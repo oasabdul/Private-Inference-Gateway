@@ -10,7 +10,7 @@ inference-gateway check-upstreams --config CONFIG [--json]
 inference-gateway version
 ```
 
-Options for `hash-key` also include `--tenant_id`, `--key-id`, `--models`,
+Options for `hash-key` also include `--tenant-id`, `--key-id`, `--models`,
 `--expires-at`, `--rate-limit-per-minute`, and `--force`.
 
 ## Generate an API key
@@ -19,7 +19,7 @@ Preferred (no shell history exposure):
 
 ```bash
 printf '%s\n' "$MY_KEY" | inference-gateway hash-key \
-  --tenant_id tenant_acme \
+  --tenant-id tenant_acme \
   --models chat,completions \
   --expires-at 2027-01-01T00:00:00Z \
   --output keys.yaml

@@ -3,7 +3,7 @@
 # with:
 #
 #   printf '%s\n' "$MY_KEY" | inference-gateway hash-key \
-#     --tenant_id tenant_acme --models chat,completions --output keys.yaml
+#     --tenant-id tenant_acme --models chat,completions --output keys.yaml
 #
 # The demo (examples/demo.sh) writes a temporary key file instead of using this
 # one. Never commit a plaintext API key.

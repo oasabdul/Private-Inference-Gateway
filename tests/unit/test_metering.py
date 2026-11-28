@@ -25,7 +25,7 @@ def _event(*, input_tokens: int | None = 5, output_tokens: int | None = 6):
         status="success",
         error_code=None,
         started_at=datetime.now(UTC),
-        duration_ms=12.5,
+        duration_ms=12,
         runtime="vllm",
         upstream="http://primary.test",
         streaming=False,
@@ -39,13 +39,25 @@ def test_usage_event_shape_and_unavailable_counts() -> None:
     assert payload["usage_status"] == "available"
     assert payload["input_tokens"] == 5
     assert payload["output_tokens"] == 6
+    assert payload["total_tokens"] == 11
     assert payload["status"] == "success"
     assert "prompt" not in json.dumps(payload).lower()
+
+    ingest = event.to_metering_payload()
+    assert ingest["metadata"]["upstream"] == "http://primary.test"
+    assert ingest["metadata"]["streaming"] is False
+    assert "upstream" not in ingest
+    assert "streaming" not in ingest
 
     unavailable = _event(input_tokens=None, output_tokens=None)
     assert unavailable.usage_status == "unavailable"
     assert unavailable.input_tokens is None
     assert unavailable.output_tokens is None
+    assert unavailable.total_tokens is None
+
+    partial = _event(input_tokens=5, output_tokens=None)
+    assert partial.usage_status == "partial"
+    assert partial.total_tokens is None
 
 
 def _client(*, retry_attempts: int = 0, queue_size: int = 10, emit_unavailable: bool = True):
@@ -80,6 +92,8 @@ async def test_metering_retries_5xx_and_records_success() -> None:
     assert sent_request.headers["Authorization"] == "Bearer test-ingest-key"
     assert body["event_id"] == event.event_id
     assert body["event_id"] == event.event_id  # retries reuse the idempotency key
+    assert body["total_tokens"] == 11
+    assert body["metadata"]["upstream"] == "http://primary.test"
     rendered = metrics.render().decode()
     assert sample_value(rendered, "pai_gateway_metering_events_total", status="sent") == 1.0
 

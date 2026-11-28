@@ -130,7 +130,7 @@ recording the plaintext in configuration:
 
 ```bash
 ADMIN_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-printf '%s\n' "$ADMIN_TOKEN" | inference-gateway hash-key --tenant_id tenant_admin \
+printf '%s\n' "$ADMIN_TOKEN" | inference-gateway hash-key --tenant-id tenant_admin \
   | python -c 'import sys,yaml; print(yaml.safe_load(sys.stdin)["keys"][0]["key_hash"])'
 ```
 

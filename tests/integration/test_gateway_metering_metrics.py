@@ -50,11 +50,12 @@ async def test_metering_event_for_non_streaming_request(tmp_path: Path) -> None:
             assert event["model"] == "chat"
             assert event["input_tokens"] is not None
             assert event["output_tokens"] is not None
+            assert event["total_tokens"] == event["input_tokens"] + event["output_tokens"]
             assert event["usage_status"] == "available"
             assert event["status"] == "success"
             assert event["runtime"] == "openai"
-            assert event["upstream"] == "http://primary.test"
-            assert event["streaming"] is False
+            assert event["metadata"]["upstream"] == "http://primary.test"
+            assert event["metadata"]["streaming"] is False
             assert "metered prompt" not in json.dumps(event)
             metrics = (await client.get("/metrics")).text
             assert sample_value(
@@ -84,7 +85,7 @@ async def test_metering_event_for_streaming_usage(tmp_path: Path) -> None:
             assert response.status_code == 200
             await app.state.runtime.metering_client.flush(timeout_seconds=3)
             event = json.loads(route.calls[0].request.content)
-            assert event["streaming"] is True
+            assert event["metadata"]["streaming"] is True
             assert event["usage_status"] == "available"
             assert event["input_tokens"] is not None
             assert event["output_tokens"] is not None
@@ -172,7 +173,7 @@ async def test_stream_error_is_metered_as_error(tmp_path: Path) -> None:
             await app.state.runtime.metering_client.flush(timeout_seconds=3)
             event = json.loads(route.calls[0].request.content)
             assert event["status"] == "failed"
-            assert event["error_code"] == "upstream_stream_error"
+            assert event["metadata"]["error_code"] == "upstream_stream_error"
             assert event["usage_status"] == "unavailable"
 
 

@@ -32,10 +32,12 @@ All notable changes are documented here. The format follows
 - Structured JSON logs with required fields and no prompt/completion/key/header
   logging; human-readable text mode.
 - Optional fire-and-forget metering events with bounded queue, retries,
-  idempotent event IDs, and explicit `usage_status: unavailable` instead of
-  fabricated counts. Delivery supports a bearer ingest token via
-  `metering.api_key`, and event status is normalized to
-  `success | failed | cancelled` for the usage-metering contract.
+  idempotent event IDs, and explicit `usage_status` of
+  `available | partial | unavailable` instead of fabricated counts. The payload
+  includes `total_tokens` only when it can be computed, carries
+  `error_code`/`upstream`/`streaming` in `metadata`, uses
+  `success | failed | cancelled` status, and supports a bearer ingest token via
+  `metering.api_key`.
 - Tenant IDs enforce the collection form `tenant_<slug>` (hyphenated slug,
   underscore prefix) across API keys, auth, logging, and metering examples.
 - Optional OTLP HTTP tracing with request ID/model/tenant attributes and no

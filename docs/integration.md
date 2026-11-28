@@ -136,17 +136,25 @@ not measurements of any real model:
   "model": "chat",
   "input_tokens": 128,
   "output_tokens": 256,
+  "total_tokens": 384,
   "usage_status": "available",
   "status": "success",
-  "error_code": null,
   "started_at": "2026-11-28T10:00:00.000Z",
   "completed_at": "2026-11-28T10:00:02.120Z",
-  "duration_ms": 2120.0,
+  "duration_ms": 2120,
   "runtime": "vllm",
-  "upstream": "http://vllm:8000",
-  "streaming": false
+  "metadata": {
+    "upstream": "http://vllm:8000",
+    "streaming": false
+  }
 }
 ```
+
+The gateway sends this shape to `POST {url}/v1/events` with the configured
+`Authorization: Bearer <metering.api_key>` header. `metadata` carries
+`error_code`, `upstream`, and `streaming`; prompts and completions are never
+included. Event `status` is `success | failed | cancelled`, matching the
+usage-metering schema.
 
 - `event_id` is stable across delivery retries; metering should deduplicate by it.
 - Token counts are present only if the upstream returned `usage`. If absent,
@@ -154,9 +162,9 @@ not measurements of any real model:
   estimates.
 - Streaming usage requires the upstream to honor
   `stream_options.include_usage`. The gateway captures the final usage chunk.
-- Errors that occur after authentication are metered with `status: error` and an
-  `error_code`, including rate limits and validation errors where known. Auth
-  failures are not metered because no tenant/key is established.
+- Errors that occur after authentication are metered with `status: failed` and
+  an `error_code` in `metadata`, including rate limits and validation errors
+  where known. Auth failures are not metered because no tenant/key is established.
 - Anonymous traffic with authentication disabled is not metered.
 - The queue is bounded. Full queues drop and count events; delivery failures are
   logged and counted but never alter client responses.

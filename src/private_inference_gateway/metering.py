@@ -26,15 +26,30 @@ class UsageEvent(BaseModel):
     model: str | None
     input_tokens: int | None
     output_tokens: int | None
-    usage_status: Literal["available", "unavailable"]
+    total_tokens: int | None
+    usage_status: Literal["available", "unavailable", "partial"]
     status: Literal["success", "failed", "cancelled"]
     error_code: str | None
     started_at: str
     completed_at: str
-    duration_ms: float
+    duration_ms: int
     runtime: str | None
     upstream: str | None
     streaming: bool
+
+    def to_metering_payload(self) -> dict:
+        """Return the repository 07 ingest shape, with extras in metadata."""
+
+        payload = self.model_dump(mode="json")
+        metadata = {
+            "error_code": payload.pop("error_code", None),
+            "upstream": payload.pop("upstream", None),
+            "streaming": payload.pop("streaming", None),
+        }
+        payload["metadata"] = {
+            key: value for key, value in metadata.items() if value is not None
+        }
+        return payload
 
 
 def build_usage_event(
@@ -53,7 +68,17 @@ def build_usage_event(
     upstream: str | None,
     streaming: bool,
 ) -> UsageEvent:
-    usage_available = input_tokens is not None or output_tokens is not None
+    total_tokens: int | None
+    usage_status: Literal["available", "unavailable", "partial"]
+    if input_tokens is not None and output_tokens is not None:
+        total_tokens = int(input_tokens) + int(output_tokens)
+        usage_status = "available"
+    elif input_tokens is not None or output_tokens is not None:
+        total_tokens = None
+        usage_status = "partial"
+    else:
+        total_tokens = None
+        usage_status = "unavailable"
     event_status = "failed" if status == "error" else status
     return UsageEvent(
         event_id=new_event_id(),
@@ -63,12 +88,13 @@ def build_usage_event(
         model=model,
         input_tokens=input_tokens,
         output_tokens=output_tokens,
-        usage_status="available" if usage_available else "unavailable",
+        total_tokens=total_tokens,
+        usage_status=usage_status,
         status=event_status,
         error_code=error_code,
         started_at=isoformat_z(started_at),
         completed_at=isoformat_z(utc_now()),
-        duration_ms=round(max(0.0, duration_ms), 3),
+        duration_ms=round(max(0.0, duration_ms)),
         runtime=runtime,
         upstream=upstream,
         streaming=streaming,
@@ -171,7 +197,7 @@ class MeteringClient:
                 self._queue.task_done()
 
     async def _deliver(self, event: UsageEvent) -> None:
-        payload = event.model_dump(mode="json")
+        payload = event.to_metering_payload()
         headers = (
             {"Authorization": f"Bearer {self._api_key}"}
             if self._api_key
