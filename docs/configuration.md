@@ -77,7 +77,7 @@ keys:
 Validation requirements:
 
 - `key_id` matches `^key_[0-9a-f]{32}$` and is unique in the file.
-- `tenant_id` matches `^tenant_[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$` (for example `tenant_acme` or `tenant_acme-eu`).
+- `tenant_id` matches `^tenant_[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$` (for example `tenant_acme` or `tenant_acme-eu`).
 - `key_hash` is a valid Argon2id PHC string. Plaintext key fields are rejected
   as unknown keys.
 - `models` entries are valid aliases and contain no duplicates. An empty list

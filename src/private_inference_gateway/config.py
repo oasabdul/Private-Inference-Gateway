@@ -419,7 +419,7 @@ class APIKeyRecord(_StrictModel):
     def _tenant_id(cls, value: str) -> str:
         if not TENANT_ID_RE.fullmatch(value):
             raise ValueError(
-                "tenant_id must match ^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$"
+                "tenant_id must match ^tenant_[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"
             )
         return value
 
