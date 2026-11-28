@@ -164,8 +164,9 @@ each worker/replica is reloaded or restarted.
 
 ## Explicit non-goals
 
-- Model inference, tokenization, embeddings, images, audio, files, batches, and
-  the OpenAI Responses API.
+- Model inference, tokenization, local embedding models or vector stores,
+  images, audio, files, batches, and the OpenAI Responses API. Embedding requests
+  are proxied to the configured upstream, not computed locally.
 - Provider-specific translation. LiteLLM does that; the gateway passes through.
 - Prompt/completion storage or tracing.
 - Global coordination of rate limits without Redis.

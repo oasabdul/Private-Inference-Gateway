@@ -25,9 +25,12 @@ translate provider APIs, or run models.
 ## Features
 
 - OpenAI-compatible `POST /v1/chat/completions`, `POST /v1/completions`,
-  `GET /v1/models`, `GET /health`, `GET /ready`, and `GET /metrics`.
+  `POST /v1/embeddings`, `GET /v1/models`, `GET /health`, `GET /ready`, and
+  `GET /metrics`.
 - JSON and SSE streaming pass-through, including `[DONE]` preservation, usage
   capture, mid-stream error translation, and no retry after streaming starts.
+- Non-streaming embeddings pass-through with the same auth, routing, limits,
+  timeouts, usage capture, metrics, and optional metering as completions.
 - Argon2id bearer API keys with expiry, revocation, model permissions, and
   per-key rate limits.
 - Priority, weighted, and least-errors routing over healthy upstreams, with
@@ -191,9 +194,10 @@ Apache License 2.0. See [`LICENSE`](LICENSE).
 
 ## Limitations
 
-- No full OpenAI API compatibility: embeddings, images, audio, batch, files, and
-  Responses API endpoints are not implemented. Unknown JSON fields are forwarded
-  to the upstream, which decides whether it supports them.
+- No full OpenAI API compatibility: images, audio, batch, files, and Responses
+  API endpoints are not implemented. Embeddings are pass-through only; there is
+  no local embedding model or vector store. Unknown JSON fields are forwarded to
+  the upstream, which decides whether it supports them.
 - Token counts are taken only from upstream `usage`; the gateway has no
   tokenizer and never estimates. Streaming usage requires upstream support for
   `stream_options.include_usage`; otherwise metering reports `unavailable`.

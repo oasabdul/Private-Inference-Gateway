@@ -13,7 +13,7 @@ patch versions of the current minor line.
 
 Please use GitHub's private security advisory flow for this repository:
 
-<https://github.com/oasabdul/private-inference-gateway/security/advisories/new>
+<https://github.com/oasabdul/Private-Inference-Gateway/security/advisories/new>
 
 If that is unavailable, contact the repository owner through their GitHub
 profile. Do not open a public issue containing exploit details, credentials, or

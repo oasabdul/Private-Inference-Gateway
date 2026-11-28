@@ -6,6 +6,16 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- OpenAI-compatible `POST /v1/embeddings` pass-through with the same
+  authentication, model-alias routing, health-based upstream selection,
+  body/input limits, timeouts, error mapping, request IDs, Prometheus metrics,
+  and optional metering as the completion endpoints. Embeddings are
+  non-streaming; `stream: true` is rejected with an OpenAI-style 400. Usage is
+  read from the upstream response and never estimated, so metering reports
+  `usage_status: partial` when only `prompt_tokens` is present.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -60,5 +70,5 @@ All notable changes are documented here. The format follows
 - Retrying timeouts before headers can duplicate inference (disabled by default).
 - No mTLS, OIDC, OPA, or prompt/completion logging.
 
-[Unreleased]: https://github.com/oasabdul/private-inference-gateway/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/oasabdul/private-inference-gateway/releases/tag/v0.1.0
+[Unreleased]: https://github.com/oasabdul/Private-Inference-Gateway/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/oasabdul/Private-Inference-Gateway/releases/tag/v0.1.0

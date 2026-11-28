@@ -230,11 +230,19 @@ spec:
       created: 0
       max_context_tokens: 32768
       capabilities: ["chat", "tools"]
+    - alias: embeddings
+      display_name: Private Embeddings
+      owned_by: private-inference
+      created: 0
+      capabilities: ["embeddings"]
 ```
 
 `created: 0` means unknown; it is not a measurement. Metadata aliases must have
 at least one configured upstream. `display_name` maps to the non-standard
 `display_name` field in the model object; OpenAI clients should ignore it.
+`capabilities` is a free-form list surfaced by `GET /v1/models`; use
+`embeddings` for aliases that serve `POST /v1/embeddings`. The gateway routes by
+alias and does not enforce capability names.
 
 ## `spec.models`
 
@@ -259,8 +267,8 @@ Each entry is one upstream for one alias. Multiple entries may share an alias.
 | `runtime` | none | Free-form runtime label used in metering (for example `vllm`); defaults to the backend name. |
 
 The upstream base URL should normally omit `/v1`; the gateway appends the
-OpenAI path (`/v1/chat/completions` or `/v1/completions`). A base URL path prefix
-is preserved, so `http://litellm:4000/proxy` becomes
+OpenAI path (`/v1/chat/completions`, `/v1/completions`, or `/v1/embeddings`). A
+base URL path prefix is preserved, so `http://litellm:4000/proxy` becomes
 `http://litellm:4000/proxy/v1/chat/completions`.
 
 Configured `headers` are sent to both inference requests and health probes for

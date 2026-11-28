@@ -51,7 +51,7 @@ wait_for() {
 DEMO_KEY="$(uv run python -c 'import secrets; print(secrets.token_urlsafe(32))')" || fail "could not generate a demo key"
 if ! printf '%s\n' "$DEMO_KEY" | uv run inference-gateway hash-key \
   --tenant-id tenant_demo \
-  --models chat,completions \
+  --models chat,completions,embeddings \
   --rate-limit-per-minute 120 \
   --output "$KEYS_FILE" >/dev/null; then
   fail "hash-key failed"
@@ -98,6 +98,14 @@ grep -q '^data: \[DONE\]' "$TMPDIR_DEMO/stream.sse" \
   || fail "stream did not include [DONE]"
 grep -q 'data:.*"usage"' "$TMPDIR_DEMO/stream.sse" \
   || fail "stream did not include the final usage chunk"
+
+echo
+echo "== Embeddings =="
+EMBEDDINGS_RESPONSE="$(curl -fsS "$BASE/v1/embeddings" "${AUTH[@]}" \
+  -d '{"model":"embeddings","input":["first document","second document"]}')" \
+  || fail "embeddings request failed"
+printf '%s' "$EMBEDDINGS_RESPONSE" | python3 -m json.tool || fail "embeddings response was not JSON"
+printf '%s' "$EMBEDDINGS_RESPONSE" | grep -q '"usage"' || fail "embeddings response had no usage"
 
 echo
 echo "== Model discovery =="

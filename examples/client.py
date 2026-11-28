@@ -6,6 +6,7 @@ Environment:
   GATEWAY_URL  default http://127.0.0.1:8080
   GATEWAY_KEY  required bearer key
   GATEWAY_MODEL default chat
+  GATEWAY_EMBEDDINGS_MODEL default embeddings
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ def main() -> int:
     base_url = os.environ.get("GATEWAY_URL", "http://127.0.0.1:8080").rstrip("/")
     api_key = os.environ.get("GATEWAY_KEY")
     model = os.environ.get("GATEWAY_MODEL", "chat")
+    embeddings_model = os.environ.get("GATEWAY_EMBEDDINGS_MODEL", "embeddings")
     if not api_key:
         print("GATEWAY_KEY is required", file=sys.stderr)
         return 2
@@ -51,6 +53,17 @@ def main() -> int:
                         print("[DONE]")
                         break
                     print(data)
+
+        print("\nEmbeddings response:")
+        embeddings_payload = {
+            "model": embeddings_model,
+            "input": ["first document", "second document"],
+        }
+        embeddings_response = client.post(
+            f"{base_url}/v1/embeddings", headers=headers, json=embeddings_payload
+        )
+        embeddings_response.raise_for_status()
+        print(json.dumps(embeddings_response.json(), indent=2))
     return 0
 
 

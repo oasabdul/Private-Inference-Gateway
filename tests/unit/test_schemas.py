@@ -7,8 +7,10 @@ import pytest
 from private_inference_gateway.api.schemas import (
     ChatCompletionRequest,
     CompletionRequest,
+    EmbeddingsRequest,
     count_chat_input_chars,
     count_completion_input_chars,
+    count_embeddings_input_chars,
     enforce_limits,
     parse_request_model,
 )
@@ -154,3 +156,35 @@ def test_validation_errors_do_not_include_prompt_text() -> None:
             _chat(messages=[{"role": "bad", "content": secret_prompt}]),
         )
     assert secret_prompt not in excinfo.value.message
+
+
+def test_embeddings_input_types_and_character_count() -> None:
+    limits = LimitsSettings(default_max_input_chars=10)
+    text = parse_request_model(
+        EmbeddingsRequest, {"model": "embeddings", "input": "hello"}
+    )
+    assert count_embeddings_input_chars(text) == 5
+    enforce_limits(text, limits, input_chars=5)
+
+    multiple = parse_request_model(
+        EmbeddingsRequest, {"model": "embeddings", "input": ["ab", "cde"]}
+    )
+    assert count_embeddings_input_chars(multiple) == 5
+
+    token_input = parse_request_model(
+        EmbeddingsRequest, {"model": "embeddings", "input": [[1, 2, 3]]}
+    )
+    assert count_embeddings_input_chars(token_input) is None
+    enforce_limits(token_input, limits, input_chars=None)
+
+    with pytest.raises(GatewayError) as excinfo:
+        enforce_limits(text, limits, input_chars=11)
+    assert excinfo.value.code == "input_too_large"
+    assert excinfo.value.param == "input"
+
+    with pytest.raises(GatewayError):
+        parse_request_model(
+            EmbeddingsRequest, {"model": "embeddings", "input": "hello", "stream": 1}
+        )
+    with pytest.raises(GatewayError):
+        parse_request_model(EmbeddingsRequest, {"model": "embeddings"})

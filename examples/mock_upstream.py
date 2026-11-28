@@ -125,6 +125,38 @@ async def chat_completions(request: Request):
     return StreamingResponse(events(), media_type="text/event-stream")
 
 
+def _embedding_inputs(body: dict[str, Any]) -> tuple[list[str], int]:
+    value = body.get("input")
+    if isinstance(value, str):
+        return [value], len(value)
+    if isinstance(value, list) and all(isinstance(item, str) for item in value):
+        return list(value), sum(len(item) for item in value)
+    if isinstance(value, list) and all(isinstance(item, int) for item in value):
+        return ["token-array-input"], len(value)
+    if isinstance(value, list):
+        return ["token-array-input"] * max(1, len(value)), max(1, len(value))
+    return [""], 0
+
+
+@app.post("/v1/embeddings")
+async def embeddings(request: Request):
+    body = await request.json()
+    texts, prompt_chars = _embedding_inputs(body)
+    model = str(body.get("model", "mock-embeddings"))
+    prompt_tokens = max(1, prompt_chars // 4)
+    return JSONResponse(
+        {
+            "object": "list",
+            "data": [
+                {"object": "embedding", "index": index, "embedding": [0.1, 0.2, 0.3]}
+                for index in range(len(texts))
+            ],
+            "model": model,
+            "usage": {"prompt_tokens": prompt_tokens, "total_tokens": prompt_tokens},
+        }
+    )
+
+
 @app.post("/v1/completions")
 async def completions(request: Request):
     body = await request.json()

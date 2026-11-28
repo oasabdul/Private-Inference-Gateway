@@ -198,6 +198,62 @@ async def chat_completions(request: Request):
     return JSONResponse(payload, headers=response_headers)
 
 
+@app.post("/v1/embeddings")
+async def embeddings(request: Request):
+    host = _host(request)
+    body = await request.json()
+    STATE.requests.append(
+        {"host": host, "path": "/v1/embeddings", "body": body, "stream": body.get("stream", False)}
+    )
+    mode = STATE.mode(host)
+    if mode in {"http_400", "http_500", "http_502", "http_503"}:
+        return _error(int(mode.removeprefix("http_")))
+
+    raw_input = body.get("input")
+    if isinstance(raw_input, str):
+        texts = [raw_input]
+        prompt_chars = len(raw_input)
+    elif isinstance(raw_input, list) and all(isinstance(item, str) for item in raw_input):
+        texts = list(raw_input)
+        prompt_chars = sum(len(item) for item in raw_input)
+    elif isinstance(raw_input, list) and all(isinstance(item, int) for item in raw_input):
+        texts = ["token-array-input"]
+        prompt_chars = len(raw_input)
+    elif isinstance(raw_input, list):
+        texts = ["token-array-input"] * max(1, len(raw_input))
+        prompt_chars = max(1, len(raw_input))
+    else:
+        texts = [""]
+        prompt_chars = 0
+
+    model = str(body.get("model", "mock-embeddings"))
+    prompt_tokens = max(1, prompt_chars // 4)
+    data = [
+        {"object": "embedding", "index": index, "embedding": [0.1, 0.2, 0.3]}
+        for index in range(len(texts))
+    ]
+    payload: dict[str, Any] = {
+        "object": "list",
+        "data": data,
+        "model": model,
+        "usage": {"prompt_tokens": prompt_tokens, "total_tokens": prompt_tokens},
+    }
+    if mode == "no_usage":
+        payload.pop("usage")
+    headers = {
+        "x-request-id": f"upstream-{host}-request",
+        "openai-processing-ms": "7",
+    }
+    if mode == "broken_json":
+        return Response(
+            content=b"{not-json",
+            status_code=200,
+            media_type="application/json",
+            headers=headers,
+        )
+    return JSONResponse(payload, headers=headers)
+
+
 @app.post("/v1/completions")
 async def completions(request: Request):
     host = _host(request)

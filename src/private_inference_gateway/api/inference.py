@@ -14,7 +14,7 @@ from ..config import GatewayConfig
 from ..errors import GatewayError
 from ..ids import new_request_id
 from ..metering import MeteringClient
-from ..routing.backends import CHAT_PATH, COMPLETIONS_PATH
+from ..routing.backends import CHAT_PATH, COMPLETIONS_PATH, EMBEDDINGS_PATH
 from ..runtime import GatewayRuntime
 from ..security.auth import AuthContext, AuthFailure
 from ..security.rate_limit import RateLimitDecision, RateLimitUnavailable
@@ -22,8 +22,10 @@ from .proxy import RequestTracker, proxy_completion
 from .schemas import (
     ChatCompletionRequest,
     CompletionRequest,
+    EmbeddingsRequest,
     count_chat_input_chars,
     count_completion_input_chars,
+    count_embeddings_input_chars,
     enforce_limits,
     parse_request_model,
 )
@@ -201,7 +203,7 @@ async def handle_inference(
     request: Request,
     *,
     endpoint_path: str,
-    model_type: type[ChatCompletionRequest] | type[CompletionRequest],
+    model_type: type[ChatCompletionRequest] | type[CompletionRequest] | type[EmbeddingsRequest],
 ) -> Response:
     runtime = request.app.state.runtime
     config: GatewayConfig = runtime.config
@@ -246,12 +248,22 @@ async def handle_inference(
                 error_type="permission_error",
                 error_type_for_logs="model_not_permitted",
             )
-        if isinstance(parsed, ChatCompletionRequest):
-            input_chars: int | None = count_chat_input_chars(parsed)
+        if isinstance(parsed, EmbeddingsRequest):
+            if parsed.stream:
+                raise GatewayError(
+                    status_code=400,
+                    code="invalid_request",
+                    message="stream is not supported for embeddings",
+                    param="stream",
+                    error_type_for_logs="invalid_stream",
+                )
+            input_chars = count_embeddings_input_chars(parsed)
+        elif isinstance(parsed, ChatCompletionRequest):
+            input_chars = count_chat_input_chars(parsed)
         else:
             input_chars = count_completion_input_chars(parsed)
         enforce_limits(parsed, config.spec.limits, input_chars=input_chars)
-        stream = bool(parsed.stream)
+        stream = False if isinstance(parsed, EmbeddingsRequest) else bool(parsed.stream)
         tracker.streaming = stream
         outcome = await proxy_completion(
             request=request,
@@ -306,6 +318,14 @@ async def completions(request: Request) -> Response:
         request,
         endpoint_path=COMPLETIONS_PATH,
         model_type=CompletionRequest,
+    )
+
+
+async def embeddings(request: Request) -> Response:
+    return await handle_inference(
+        request,
+        endpoint_path=EMBEDDINGS_PATH,
+        model_type=EmbeddingsRequest,
     )
 
 

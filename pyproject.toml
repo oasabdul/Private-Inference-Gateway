@@ -57,9 +57,9 @@ dev = [
 inference-gateway = "private_inference_gateway.cli:main"
 
 [project.urls]
-Documentation = "https://github.com/oasabdul/private-inference-gateway#readme"
-Repository = "https://github.com/oasabdul/private-inference-gateway"
-Security = "https://github.com/oasabdul/private-inference-gateway/blob/main/SECURITY.md"
+Documentation = "https://github.com/oasabdul/Private-Inference-Gateway#readme"
+Repository = "https://github.com/oasabdul/Private-Inference-Gateway"
+Security = "https://github.com/oasabdul/Private-Inference-Gateway/blob/main/SECURITY.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/private_inference_gateway"]

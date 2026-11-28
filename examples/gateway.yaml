@@ -53,6 +53,11 @@ spec:
       owned_by: private-inference
       created: 0
       capabilities: ["completions"]
+    - alias: embeddings
+      display_name: Private Embeddings
+      owned_by: private-inference
+      created: 0
+      capabilities: ["embeddings"]
   models:
     - alias: chat
       backend: openai
@@ -79,4 +84,15 @@ spec:
       max_retries: 0
       headers: {}
       upstream_model: mock-completions
+      runtime: mock
+    - alias: embeddings
+      backend: openai
+      upstream: ${GATEWAY_UPSTREAM_URL:-http://127.0.0.1:8001}
+      health_path: /health
+      priority: 10
+      weight: 1
+      timeout_seconds: 60
+      max_retries: 0
+      headers: {}
+      upstream_model: mock-embeddings
       runtime: mock

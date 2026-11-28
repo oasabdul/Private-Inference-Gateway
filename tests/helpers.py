@@ -95,6 +95,7 @@ def make_config(
     emit_usage_unavailable: bool = True,
     collect_stream_usage: bool = True,
     request_timeout: float = 5.0,
+    capabilities: dict[str, list[str]] | None = None,
 ) -> GatewayConfig:
     keys_path: Path | None = None
     if auth_enabled and auth_mode == "local":
@@ -114,6 +115,7 @@ def make_config(
             }
         ]
     aliases = sorted({entry["alias"] for entry in upstreams})
+    capability_map = capabilities or {alias: ["chat"] for alias in aliases}
     spec: dict[str, Any] = {
         "server": {
             "host": "127.0.0.1",
@@ -164,7 +166,7 @@ def make_config(
                 "alias": alias,
                 "owned_by": "test",
                 "created": 0,
-                "capabilities": ["chat"],
+                "capabilities": capability_map.get(alias, []),
             }
             for alias in aliases
         ],
@@ -223,6 +225,17 @@ def chat_payload(
         "messages": [{"role": "user", "content": content}],
         "stream": stream,
     }
+    payload.update(extra)
+    return payload
+
+
+def embeddings_payload(
+    *,
+    model: str = "embeddings",
+    value: Any = "hello",
+    **extra: Any,
+) -> dict[str, Any]:
+    payload = {"model": model, "input": value}
     payload.update(extra)
     return payload
 

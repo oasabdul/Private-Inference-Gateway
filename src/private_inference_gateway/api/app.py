@@ -18,7 +18,7 @@ from ..observability import TelemetryMiddleware, setup_telemetry
 from ..runtime import GatewayRuntime
 from .admin import list_upstreams, reload_upstreams
 from .health import health, metrics, ready
-from .inference import chat_completions, completions, list_models
+from .inference import chat_completions, completions, embeddings, list_models
 from .middleware import RequestContextMiddleware
 
 DESCRIPTION = """\
@@ -26,10 +26,11 @@ An OpenAI-compatible HTTP gateway for privately hosted inference.
 
 The gateway validates bearer API keys, applies bounded request and rate limits,
 routes by model alias, fails over only before a response body has started, and
-forwards OpenAI chat/completion requests to OpenAI-compatible upstreams.
+forwards OpenAI chat, completion, and embedding requests to OpenAI-compatible
+upstreams.
 
-Supported endpoints: `/v1/chat/completions`, `/v1/completions`, `/v1/models`,
-`/health`, `/ready`, and `/metrics`.
+Supported endpoints: `/v1/chat/completions`, `/v1/completions`, `/v1/embeddings`,
+`/v1/models`, `/health`, `/ready`, and `/metrics`.
 
 Not every OpenAI endpoint or field is implemented. Tools and other unknown
 fields are passed through untouched; the upstream decides whether it supports
@@ -110,6 +111,14 @@ def create_app(
         methods=["POST"],
         tags=["inference"],
         summary="Create a text completion",
+        response_class=Response,
+    )
+    app.add_api_route(
+        "/v1/embeddings",
+        embeddings,
+        methods=["POST"],
+        tags=["inference"],
+        summary="Create embeddings",
         response_class=Response,
     )
     app.add_api_route(

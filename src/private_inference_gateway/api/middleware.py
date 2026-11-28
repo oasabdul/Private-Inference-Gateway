@@ -12,7 +12,9 @@ from ..metrics import GatewayMetrics
 
 logger = logging.getLogger("private_inference_gateway.api.middleware")
 
-INFERENCE_PATHS = frozenset({"/v1/chat/completions", "/v1/completions"})
+INFERENCE_PATHS = frozenset(
+    {"/v1/chat/completions", "/v1/completions", "/v1/embeddings"}
+)
 QUIET_PATHS = frozenset({"/metrics", "/health", "/ready"})
 
 

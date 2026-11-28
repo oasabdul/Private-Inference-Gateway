@@ -20,7 +20,7 @@ Preferred (no shell history exposure):
 ```bash
 printf '%s\n' "$MY_KEY" | inference-gateway hash-key \
   --tenant-id tenant_acme \
-  --models chat,completions \
+  --models chat,completions,embeddings \
   --expires-at 2027-01-01T00:00:00Z \
   --output keys.yaml
 ```
@@ -124,6 +124,21 @@ curl -sS http://127.0.0.1:8080/v1/completions \
   -d '{"model":"completions","prompt":"Once upon a time","max_tokens":64}'
 ```
 
+### Embeddings
+
+```bash
+curl -sS http://127.0.0.1:8080/v1/embeddings \
+  -H "Authorization: Bearer $MY_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"embeddings","input":["first document","second document"]}'
+```
+
+Embeddings are proxied to the upstream `/v1/embeddings` path with the same
+authentication, alias routing, health selection, limits, timeout, metrics, and
+optional metering as completion requests. The endpoint is non-streaming;
+`stream: true` returns `400 invalid_request`. Usage is captured only when the
+upstream returns `usage`.
+
 ### Models
 
 ```bash
@@ -159,11 +174,11 @@ GATEWAY_KEY="$MY_KEY" \
 uv run python examples/client.py
 ```
 
-It prints one non-streaming response and then the raw SSE data lines from a
-streaming request. The official OpenAI SDK can also be pointed at the gateway
-with `base_url`/`api_key`, provided the requested alias and supported fields are
-configured. Exact SDK compatibility is not claimed beyond the documented
-endpoints.
+It prints one non-streaming response, the raw SSE data lines from a streaming
+request, and an embeddings response. The official OpenAI SDK can also be pointed
+at the gateway with `base_url`/`api_key`, provided the requested alias and
+supported fields are configured. Exact SDK compatibility is not claimed beyond
+the documented endpoints.
 
 ## Prometheus
 
@@ -207,7 +222,7 @@ period expires; that is normal shutdown behavior, not a retry trigger.
 ```
 
 The script creates a temporary random key, starts the mock upstream and gateway
-on ports 18001 and 18080, exercises chat, streaming completions, model discovery,
-health, readiness, metrics, and an invalid-key 401, verifies the prompt/key do
-not appear in gateway logs, and cleans up. Override ports with
+on ports 18001 and 18080, exercises chat, streaming completions, embeddings,
+model discovery, health, readiness, metrics, and an invalid-key 401, verifies the
+prompt/key do not appear in gateway logs, and cleans up. Override ports with
 `DEMO_UPSTREAM_PORT` and `DEMO_GATEWAY_PORT`.

@@ -21,8 +21,8 @@ models:
     runtime: litellm
 ```
 
-- The gateway sends the OpenAI path (`/v1/chat/completions` or
-  `/v1/completions`) to the LiteLLM base URL.
+- The gateway sends the OpenAI path (`/v1/chat/completions`, `/v1/completions`,
+  or `/v1/embeddings`) to the LiteLLM base URL.
 - `upstream_model` rewrites the model name in the body, so it must match the
   model name configured in LiteLLM.
 - LiteLLM's `/health` semantics vary by version and provider configuration. If a
@@ -43,6 +43,7 @@ See [`examples/gateway-litellm.yaml`](../examples/gateway-litellm.yaml).
 Use `backend: openai` and the runtime's base URL. The gateway assumes:
 
 - `POST /v1/chat/completions` and/or `POST /v1/completions`;
+- `POST /v1/embeddings` when an embeddings alias is configured;
 - a health endpoint reachable at the configured `health_path`;
 - OpenAI-shaped JSON and SSE, with optional `usage`;
 - optional support for `stream_options.include_usage` (otherwise usage is
@@ -162,6 +163,9 @@ usage-metering schema.
   estimates.
 - Streaming usage requires the upstream to honor
   `stream_options.include_usage`. The gateway captures the final usage chunk.
+- Embeddings usage normally contains only `prompt_tokens`; such events are sent
+  with `usage_status: partial` and a null `total_tokens` rather than an
+  estimated value.
 - Errors that occur after authentication are metered with `status: failed` and
   an `error_code` in `metadata`, including rate limits and validation errors
   where known. Auth failures are not metered because no tenant/key is established.

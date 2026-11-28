@@ -106,6 +106,27 @@ cannot be measured without a tokenizer and are bounded only by
 `server.max_body_bytes`. Unknown fields pass through. Streaming behavior is the
 same as chat.
 
+### `POST /v1/embeddings`
+
+Validated fields:
+
+- `model` (string): configured alias. Unknown aliases: 404 `model_not_found`.
+- `input` (string, array of strings, token-ID array, or array of token-ID
+  arrays): required. String inputs are counted toward
+  `limits.default_max_input_chars`; token-ID inputs are bounded only by
+  `server.max_body_bytes`.
+- `encoding_format` (`float` or `base64`) and `dimensions` (positive integer):
+  validated when present and forwarded.
+- `stream`: must be absent or `false`. Embeddings are non-streaming; `true`
+  returns `400 invalid_request` with `param: "stream"`.
+- `user` (string) and all other fields are forwarded without interpretation.
+
+The upstream response body is returned unchanged on 2xx and must be valid JSON.
+Usage is read from `usage.prompt_tokens` / `usage.input_tokens` when present and
+is never estimated; embeddings usage usually has no `completion_tokens`.
+Metering therefore reports `usage_status: partial` unless the upstream also
+returns an output count.
+
 ### `GET /v1/models`
 
 Requires authentication unless disabled. Returns:
@@ -122,6 +143,13 @@ Requires authentication unless disabled. Returns:
       "display_name": "Private Chat",
       "max_context_tokens": 32768,
       "capabilities": ["chat"]
+    },
+    {
+      "id": "embeddings",
+      "object": "model",
+      "created": 0,
+      "owned_by": "private-inference",
+      "capabilities": ["embeddings"]
     }
   ]
 }
@@ -232,8 +260,10 @@ Registered only when `spec.auth.admin_enabled` is true.
 
 ## Intentional limitations
 
-- No `/v1/embeddings`, `/v1/images/*`, `/v1/audio/*`, `/v1/files`, `/v1/batches`,
+- No `/v1/images/*`, `/v1/audio/*`, `/v1/files`, `/v1/batches`,
   `/v1/responses`, vector stores, or fine-tuning endpoints.
+- Embeddings are pass-through only: no local embedding model, vector store,
+  tokenizer, or streaming support.
 - No exact token counting, tokenization, or token-based input limits.
 - No provider-specific translation. `openai` and `litellm` are pass-through;
   `triton` returns 501.

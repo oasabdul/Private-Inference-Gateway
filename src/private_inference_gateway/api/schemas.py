@@ -48,6 +48,15 @@ class CompletionRequest(_ForwardingModel):
     n: StrictInt | None = Field(default=None, ge=1)
 
 
+class EmbeddingsRequest(_ForwardingModel):
+    model: str = Field(min_length=1, max_length=512)
+    input: str | list[str] | list[int] | list[list[int]]
+    encoding_format: Literal["float", "base64"] | None = None
+    dimensions: StrictInt | None = Field(default=None, ge=1)
+    user: str | None = None
+    stream: StrictBool = False
+
+
 def _invalid(message: str, *, param: str | None = None, code: str = "invalid_request") -> GatewayError:
     return GatewayError(
         status_code=400,
@@ -104,34 +113,46 @@ def count_completion_input_chars(request: CompletionRequest) -> int | None:
     return total
 
 
+def count_embeddings_input_chars(request: EmbeddingsRequest) -> int | None:
+    value = request.input
+    if isinstance(value, str):
+        return len(value)
+    if isinstance(value, list) and all(isinstance(item, str) for item in value):
+        return sum(len(item) for item in value if isinstance(item, str))
+    # Token-ID arrays cannot be measured in characters without a tokenizer.
+    # The request body size limit still applies.
+    return None
+
+
 def enforce_limits(
-    request: ChatCompletionRequest | CompletionRequest,
+    request: ChatCompletionRequest | CompletionRequest | EmbeddingsRequest,
     limits: LimitsSettings,
     *,
     input_chars: int | None,
 ) -> None:
-    max_tokens_values = [
-        value
-        for value in (request.max_tokens, request.max_completion_tokens)
-        if value is not None
-    ]
-    if any(value > limits.default_max_output_tokens for value in max_tokens_values):
-        raise GatewayError(
-            status_code=400,
-            code="max_tokens_exceeded",
-            message=(
-                "Requested max_tokens exceeds the gateway limit of "
-                f"{limits.default_max_output_tokens}"
-            ),
-            param="max_tokens",
-        )
-    if request.n is not None and request.n > limits.max_choices:
-        raise GatewayError(
-            status_code=400,
-            code="invalid_request",
-            message=f"n must not exceed {limits.max_choices}",
-            param="n",
-        )
+    if isinstance(request, (ChatCompletionRequest, CompletionRequest)):
+        max_tokens_values = [
+            value
+            for value in (request.max_tokens, request.max_completion_tokens)
+            if value is not None
+        ]
+        if any(value > limits.default_max_output_tokens for value in max_tokens_values):
+            raise GatewayError(
+                status_code=400,
+                code="max_tokens_exceeded",
+                message=(
+                    "Requested max_tokens exceeds the gateway limit of "
+                    f"{limits.default_max_output_tokens}"
+                ),
+                param="max_tokens",
+            )
+        if request.n is not None and request.n > limits.max_choices:
+            raise GatewayError(
+                status_code=400,
+                code="invalid_request",
+                message=f"n must not exceed {limits.max_choices}",
+                param="n",
+            )
     if isinstance(request, ChatCompletionRequest) and len(request.messages) > limits.max_messages:
         raise GatewayError(
             status_code=400,
@@ -140,6 +161,12 @@ def enforce_limits(
             param="messages",
         )
     if input_chars is not None and input_chars > limits.default_max_input_chars:
+        if isinstance(request, ChatCompletionRequest):
+            param = "messages"
+        elif isinstance(request, CompletionRequest):
+            param = "prompt"
+        else:
+            param = "input"
         raise GatewayError(
             status_code=413,
             code="input_too_large",
@@ -147,5 +174,5 @@ def enforce_limits(
                 "Input text exceeds the gateway character limit of "
                 f"{limits.default_max_input_chars}"
             ),
-            param="messages" if isinstance(request, ChatCompletionRequest) else "prompt",
+            param=param,
         )

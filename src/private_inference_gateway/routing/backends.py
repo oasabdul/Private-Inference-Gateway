@@ -30,3 +30,4 @@ def ensure_backend_supported(settings: UpstreamSettings) -> None:
 PASSTHROUGH_BACKENDS = frozenset({"openai", "litellm", "mock"})
 CHAT_PATH = "/v1/chat/completions"
 COMPLETIONS_PATH = "/v1/completions"
+EMBEDDINGS_PATH = "/v1/embeddings"
