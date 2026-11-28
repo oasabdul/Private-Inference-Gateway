@@ -120,7 +120,7 @@ async def test_stream_cancellation_closes_upstream_and_records_cancelled(
         metering=None,
         metrics=metrics,
         request_id="req_" + "b" * 32,
-        tenant_id="tenant-test",
+        tenant_id="tenant_test",
         key_id="key_" + "c" * 32,
         streaming=True,
     )
@@ -160,7 +160,7 @@ async def test_stream_guard_background_finishes_unconsumed_stream(
         metering=None,
         metrics=metrics,
         request_id="req_" + "d" * 32,
-        tenant_id="tenant-test",
+        tenant_id="tenant_test",
         key_id="key_" + "e" * 32,
         streaming=True,
     )

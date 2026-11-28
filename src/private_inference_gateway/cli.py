@@ -258,7 +258,7 @@ def _write_key_file(path: Path, payload: str, *, force: bool) -> None:
     default=None,
     help="Write a complete APIKeyFile YAML document to this path (mode 0600).",
 )
-@click.option("--tenant-id", default="tenant-default", show_default=True)
+@click.option("--tenant_id", default="tenant_default", show_default=True)
 @click.option("--key-id", default=None, help="Defaults to a generated key_<32 hex> id.")
 @click.option(
     "--models",

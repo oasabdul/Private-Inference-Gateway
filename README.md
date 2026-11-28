@@ -119,7 +119,7 @@ Validate before serving: `inference-gateway validate --config examples/gateway.y
 Generate a key without putting it in shell history:
 
 ```bash
-printf '%s\n' "$MY_KEY" | inference-gateway hash-key --tenant-id tenant-acme --output keys.yaml
+printf '%s\n' "$MY_KEY" | inference-gateway hash-key --tenant_id tenant_acme --output keys.yaml
 ```
 
 Start the service:

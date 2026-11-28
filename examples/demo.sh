@@ -50,7 +50,7 @@ wait_for() {
 
 DEMO_KEY="$(uv run python -c 'import secrets; print(secrets.token_urlsafe(32))')" || fail "could not generate a demo key"
 if ! printf '%s\n' "$DEMO_KEY" | uv run inference-gateway hash-key \
-  --tenant-id tenant-demo \
+  --tenant_id tenant_demo \
   --models chat,completions \
   --rate-limit-per-minute 120 \
   --output "$KEYS_FILE" >/dev/null; then

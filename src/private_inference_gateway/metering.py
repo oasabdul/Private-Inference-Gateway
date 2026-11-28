@@ -27,7 +27,7 @@ class UsageEvent(BaseModel):
     input_tokens: int | None
     output_tokens: int | None
     usage_status: Literal["available", "unavailable"]
-    status: Literal["success", "error", "cancelled"]
+    status: Literal["success", "failed", "cancelled"]
     error_code: str | None
     started_at: str
     completed_at: str
@@ -45,7 +45,7 @@ def build_usage_event(
     model: str | None,
     input_tokens: int | None,
     output_tokens: int | None,
-    status: Literal["success", "error", "cancelled"],
+    status: Literal["success", "error", "failed", "cancelled"],
     error_code: str | None,
     started_at,
     duration_ms: float,
@@ -54,6 +54,7 @@ def build_usage_event(
     streaming: bool,
 ) -> UsageEvent:
     usage_available = input_tokens is not None or output_tokens is not None
+    event_status = "failed" if status == "error" else status
     return UsageEvent(
         event_id=new_event_id(),
         request_id=request_id,
@@ -63,7 +64,7 @@ def build_usage_event(
         input_tokens=input_tokens,
         output_tokens=output_tokens,
         usage_status="available" if usage_available else "unavailable",
-        status=status,
+        status=event_status,
         error_code=error_code,
         started_at=isoformat_z(started_at),
         completed_at=isoformat_z(utc_now()),
@@ -86,12 +87,14 @@ class MeteringClient:
         queue_size: int,
         emit_usage_unavailable: bool,
         metrics: GatewayMetrics,
+        api_key: str | None = None,
     ) -> None:
         self._endpoint = (
             url
             if url.rstrip("/").endswith("/v1/events")
             else f"{url.rstrip('/')}/v1/events"
         )
+        self._api_key = api_key
         self._timeout = timeout_seconds
         self._retry_attempts = retry_attempts
         self._emit_usage_unavailable = emit_usage_unavailable
@@ -169,9 +172,16 @@ class MeteringClient:
 
     async def _deliver(self, event: UsageEvent) -> None:
         payload = event.model_dump(mode="json")
+        headers = (
+            {"Authorization": f"Bearer {self._api_key}"}
+            if self._api_key
+            else {}
+        )
         for attempt in range(self._retry_attempts + 1):
             try:
-                response = await self._client.post(self._endpoint, json=payload)
+                response = await self._client.post(
+                    self._endpoint, json=payload, headers=headers
+                )
             except httpx.HTTPError as exc:
                 if attempt < self._retry_attempts:
                     await asyncio.sleep(0.1 * (2**attempt))

@@ -131,7 +131,7 @@ not measurements of any real model:
 {
   "event_id": "evt_4f8c...",
   "request_id": "req_2b1d...",
-  "tenant_id": "tenant-acme",
+  "tenant_id": "tenant_acme",
   "api_key_id": "key_9a3c...",
   "model": "chat",
   "input_tokens": 128,

@@ -117,7 +117,7 @@ async def test_admin_authenticator() -> None:
 def _security_body(**overrides):
     payload = {
         "key_id": "key_0123456789abcdef0123456789abcdef",
-        "tenant_id": "tenant-secure",
+        "tenant_id": "tenant_secure",
         "revoked": False,
         "models": ["chat"],
         "rate_limit_per_minute": 33,
@@ -147,7 +147,7 @@ async def test_security_service_success_and_cache() -> None:
     first = await authenticator.authenticate("Bearer secure-token", "req_one")
     second = await authenticator.authenticate("Bearer secure-token", "req_two")
     assert first == second
-    assert first.tenant_id == "tenant-secure"
+    assert first.tenant_id == "tenant_secure"
     assert first.rate_limit_per_minute == 33
     assert calls == 1
     await authenticator.aclose()
@@ -208,7 +208,7 @@ async def test_security_service_invalid_or_expired_response() -> None:
         timeout_seconds=1,
         cache_ttl_seconds=0,
         transport=httpx.MockTransport(
-            lambda request: httpx.Response(200, json={"tenant_id": "tenant-x"})
+            lambda request: httpx.Response(200, json={"tenant_id": "tenant_x"})
         ),
     )
     with pytest.raises(AuthFailure) as excinfo:
@@ -255,17 +255,17 @@ async def test_security_service_with_respx_transport() -> None:
         "http://security.test", timeout_seconds=1, cache_ttl_seconds=0
     )
     context = await authenticator.authenticate("Bearer token", "req_test")
-    assert context.tenant_id == "tenant-secure"
+    assert context.tenant_id == "tenant_secure"
     assert route.called
     await authenticator.aclose()
 
 
 def test_hash_api_key_rejects_empty_and_long_values() -> None:
     with pytest.raises(ValueError, match="empty"):
-        hash_api_key("", key_id="key_0123456789abcdef0123456789abcdef", tenant_id="tenant-test")
+        hash_api_key("", key_id="key_0123456789abcdef0123456789abcdef", tenant_id="tenant_test")
     with pytest.raises(ValueError, match="longer"):
         hash_api_key(
             "x" * 4097,
             key_id="key_0123456789abcdef0123456789abcdef",
-            tenant_id="tenant-test",
+            tenant_id="tenant_test",
         )

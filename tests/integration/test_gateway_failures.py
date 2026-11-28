@@ -295,7 +295,7 @@ async def test_midstream_error_emits_one_gateway_error_and_no_retry(tmp_path: Pa
             "pai_gateway_requests_total",
             model="chat",
             status="stream_error",
-            tenant="tenant-test",
+            tenant="tenant_test",
         ) == 1.0
     assert len(STATE.requests_for("primary.test")) == 1
     assert len(STATE.requests_for("backup.test")) == 0

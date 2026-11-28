@@ -45,7 +45,7 @@ async def test_metering_event_for_non_streaming_request(tmp_path: Path) -> None:
             event = json.loads(route.calls[0].request.content)
             assert event["event_id"].startswith("evt_")
             assert event["request_id"] == response.headers["x-pai-request-id"]
-            assert event["tenant_id"] == "tenant-test"
+            assert event["tenant_id"] == "tenant_test"
             assert event["api_key_id"] == record.key_id
             assert event["model"] == "chat"
             assert event["input_tokens"] is not None
@@ -171,7 +171,7 @@ async def test_stream_error_is_metered_as_error(tmp_path: Path) -> None:
             assert response.status_code == 200
             await app.state.runtime.metering_client.flush(timeout_seconds=3)
             event = json.loads(route.calls[0].request.content)
-            assert event["status"] == "error"
+            assert event["status"] == "failed"
             assert event["error_code"] == "upstream_stream_error"
             assert event["usage_status"] == "unavailable"
 
@@ -201,7 +201,7 @@ async def test_logs_never_contain_prompt_token_or_authorization(
         assert completed
         assert completed[-1]["request_id"] == request_id
         assert completed[-1]["model"] == "chat"
-        assert completed[-1]["tenant_id"] == "tenant-test"
+        assert completed[-1]["tenant_id"] == "tenant_test"
 
 
 @pytest.mark.asyncio
@@ -243,7 +243,7 @@ async def test_metrics_labels_are_bounded_and_do_not_include_secrets(
             metrics, "pai_gateway_requests_total", model="unknown", status="401", tenant="anonymous"
         ) == 1.0
         assert sample_value(
-            metrics, "pai_gateway_requests_total", model="unknown", status="404", tenant="tenant-test"
+            metrics, "pai_gateway_requests_total", model="unknown", status="404", tenant="tenant_test"
         ) == 1.0
 
 
@@ -262,12 +262,12 @@ async def test_metrics_include_rate_limit_and_upstream_errors(tmp_path: Path) ->
         assert two.status_code == 429
         metrics = (await client.get("/metrics")).text
         assert sample_value(
-            metrics, "pai_gateway_rate_limited_total", tenant="tenant-test"
+            metrics, "pai_gateway_rate_limited_total", tenant="tenant_test"
         ) == 1.0
         assert sample_value(
             metrics,
             "pai_gateway_requests_total",
             model="unknown",
             status="429",
-            tenant="tenant-test",
+            tenant="tenant_test",
         ) == 1.0

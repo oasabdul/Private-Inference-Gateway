@@ -54,7 +54,7 @@ appear in shell history or process arguments:
 ```bash
 MY_KEY="$(python -c 'import secrets; print("sk-" + secrets.token_urlsafe(32))')"
 printf '%s\n' "$MY_KEY" | inference-gateway hash-key \
-  --tenant-id tenant-acme \
+  --tenant_id tenant_acme \
   --models chat,completions \
   --rate-limit-per-minute 120 \
   --output keys.yaml
@@ -74,7 +74,7 @@ cp examples/gateway.yaml gateway.yaml
 cp examples/keys.example.yaml keys.example.yaml
 # generate a real key file, then point the config at it:
 printf '%s\n' "$MY_KEY" | inference-gateway hash-key \
-  --tenant-id tenant-acme --models chat,completions --output keys.yaml
+  --tenant_id tenant_acme --models chat,completions --output keys.yaml
 GATEWAY_KEYS_FILE=keys.yaml uv run inference-gateway validate --config gateway.yaml
 ```
 

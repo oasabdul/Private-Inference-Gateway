@@ -26,7 +26,7 @@ TEST_PARALLELISM = 1
 
 def make_key(
     *,
-    tenant_id: str = "tenant-test",
+    tenant_id: str = "tenant_test",
     models: list[str] | None = None,
     rate_limit_per_minute: int | None = 10_000,
     expires_at: datetime | None = None,

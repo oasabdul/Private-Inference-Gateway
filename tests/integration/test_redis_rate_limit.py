@@ -20,20 +20,20 @@ async def test_redis_rate_limiter_round_trip() -> None:
     try:
         decision = await limiter.check(
             key_id="key-integration-test",
-            tenant_id="tenant-integration",
+            tenant_id="tenant_integration",
             key_limit_per_minute=2,
             tenant_limit_per_minute=0,
         )
         assert decision.allowed
         await limiter.check(
             key_id="key-integration-test",
-            tenant_id="tenant-integration",
+            tenant_id="tenant_integration",
             key_limit_per_minute=2,
             tenant_limit_per_minute=0,
         )
         denied = await limiter.check(
             key_id="key-integration-test",
-            tenant_id="tenant-integration",
+            tenant_id="tenant_integration",
             key_limit_per_minute=2,
             tenant_limit_per_minute=0,
         )

@@ -34,6 +34,7 @@ spec:
   metering:
     enabled: false
     url: http://inference-usage-metering:8081
+    api_key: ${METERING_API_KEY:-}
     timeout_seconds: 2
     retry_attempts: 2
     queue_size: 1000

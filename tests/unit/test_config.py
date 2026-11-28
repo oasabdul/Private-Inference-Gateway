@@ -239,7 +239,7 @@ apiVersion: pai/v1
 kind: APIKeyFile
 keys:
   - key_id: key_0123456789abcdef0123456789abcdef
-    tenant_id: tenant-test
+    tenant_id: tenant_test
     key_hash: plaintext-not-a-hash
 """
     )
@@ -252,7 +252,7 @@ def test_key_file_rejects_duplicate_key_ids(tmp_path: Path) -> None:
     token = "sk-test"
     record = {
         "key_id": key_id,
-        "tenant_id": "tenant-test",
+        "tenant_id": "tenant_test",
         "key_hash": hash_token(token),
     }
     path = tmp_path / "keys.yaml"
@@ -261,7 +261,7 @@ def test_key_file_rejects_duplicate_key_ids(tmp_path: Path) -> None:
             {
                 "apiVersion": "pai/v1",
                 "kind": "APIKeyFile",
-                "keys": [record, {**record, "tenant_id": "tenant-other"}],
+                "keys": [record, {**record, "tenant_id": "tenant_other"}],
             }
         )
     )

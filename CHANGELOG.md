@@ -33,7 +33,11 @@ All notable changes are documented here. The format follows
   logging; human-readable text mode.
 - Optional fire-and-forget metering events with bounded queue, retries,
   idempotent event IDs, and explicit `usage_status: unavailable` instead of
-  fabricated counts.
+  fabricated counts. Delivery supports a bearer ingest token via
+  `metering.api_key`, and event status is normalized to
+  `success | failed | cancelled` for the usage-metering contract.
+- Tenant IDs enforce the collection form `tenant_<slug>` (hyphenated slug,
+  underscore prefix) across API keys, auth, logging, and metering examples.
 - Optional OTLP HTTP tracing with request ID/model/tenant attributes and no
   prompt content.
 - Protected admin upstream listing and models/routing reload.

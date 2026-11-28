@@ -207,6 +207,7 @@ class LimitsSettings(_StrictModel):
 class MeteringSettings(_StrictModel):
     enabled: bool = False
     url: str | None = Field(default=None, max_length=2048)
+    api_key: str | None = Field(default=None, repr=False, max_length=4096)
     timeout_seconds: float = Field(default=2.0, gt=0, le=60)
     retry_attempts: int = Field(default=2, ge=0, le=5)
     queue_size: int = Field(default=1000, ge=1, le=100_000)

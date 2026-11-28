@@ -49,7 +49,7 @@ async def test_non_streaming_chat_completion(tmp_path: Path) -> None:
             "pai_gateway_requests_total",
             model="chat",
             status="200",
-            tenant="tenant-test",
+            tenant="tenant_test",
         ) == 1.0
         assert sample_value(
             metrics, "pai_gateway_tokens_total", model="chat", direction="input"
@@ -84,7 +84,7 @@ async def test_streaming_chat_completion_preserves_sse_and_usage(tmp_path: Path)
 
         metrics = (await client.get("/metrics")).text
         assert sample_value(
-            metrics, "pai_gateway_requests_total", model="chat", status="200", tenant="tenant-test"
+            metrics, "pai_gateway_requests_total", model="chat", status="200", tenant="tenant_test"
         ) == 1.0
         assert sample_value(
             metrics, "pai_gateway_streaming_requests", model="chat"

@@ -17,7 +17,7 @@ from tests.helpers import sample_value
 def _event(*, input_tokens: int | None = 5, output_tokens: int | None = 6):
     return build_usage_event(
         request_id="req_" + "a" * 32,
-        tenant_id="tenant-test",
+        tenant_id="tenant_test",
         api_key_id="key_" + "b" * 32,
         model="chat",
         input_tokens=input_tokens,
@@ -57,6 +57,7 @@ def _client(*, retry_attempts: int = 0, queue_size: int = 10, emit_unavailable: 
         queue_size=queue_size,
         emit_usage_unavailable=emit_unavailable,
         metrics=metrics,
+        api_key="test-ingest-key",
     )
     return client, metrics
 
@@ -76,6 +77,7 @@ async def test_metering_retries_5xx_and_records_success() -> None:
     assert route.call_count == 2
     sent_request = route.calls[-1].request
     body = json.loads(sent_request.content)
+    assert sent_request.headers["Authorization"] == "Bearer test-ingest-key"
     assert body["event_id"] == event.event_id
     assert body["event_id"] == event.event_id  # retries reuse the idempotency key
     rendered = metrics.render().decode()

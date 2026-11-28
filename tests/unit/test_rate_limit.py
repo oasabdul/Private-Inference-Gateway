@@ -31,7 +31,7 @@ async def test_key_bucket_allows_capacity_then_denies() -> None:
     for index in range(60):
         decision = await limiter.check(
             key_id="key-a",
-            tenant_id="tenant-a",
+            tenant_id="tenant_a",
             key_limit_per_minute=60,
             tenant_limit_per_minute=0,
         )
@@ -40,7 +40,7 @@ async def test_key_bucket_allows_capacity_then_denies() -> None:
         assert decision.remaining == 59 - index
     denied = await limiter.check(
         key_id="key-a",
-        tenant_id="tenant-a",
+        tenant_id="tenant_a",
         key_limit_per_minute=60,
         tenant_limit_per_minute=0,
     )
@@ -58,13 +58,13 @@ async def test_bucket_refills_over_time() -> None:
     for _ in range(10):
         await limiter.check(
             key_id="key-a",
-            tenant_id="tenant-a",
+            tenant_id="tenant_a",
             key_limit_per_minute=10,
             tenant_limit_per_minute=0,
         )
     denied = await limiter.check(
         key_id="key-a",
-        tenant_id="tenant-a",
+        tenant_id="tenant_a",
         key_limit_per_minute=10,
         tenant_limit_per_minute=0,
     )
@@ -72,7 +72,7 @@ async def test_bucket_refills_over_time() -> None:
     clock.advance(6.0)  # 10 rpm = one token every six seconds
     allowed = await limiter.check(
         key_id="key-a",
-        tenant_id="tenant-a",
+        tenant_id="tenant_a",
         key_limit_per_minute=10,
         tenant_limit_per_minute=0,
     )
@@ -87,7 +87,7 @@ async def test_tenant_bucket_is_enforced_independently() -> None:
     for index in range(2):
         decision = await limiter.check(
             key_id=f"key-{index}",
-            tenant_id="tenant-shared",
+            tenant_id="tenant_shared",
             key_limit_per_minute=100,
             tenant_limit_per_minute=2,
         )
@@ -95,7 +95,7 @@ async def test_tenant_bucket_is_enforced_independently() -> None:
         assert decision.limit == 2
     denied = await limiter.check(
         key_id="key-new",
-        tenant_id="tenant-shared",
+        tenant_id="tenant_shared",
         key_limit_per_minute=100,
         tenant_limit_per_minute=2,
     )
@@ -113,20 +113,20 @@ async def test_per_key_isolation_and_bounded_cleanup() -> None:
     for index in range(20):
         await limiter.check(
             key_id=f"key-{index}",
-            tenant_id="tenant-a",
+            tenant_id="tenant_a",
             key_limit_per_minute=10,
             tenant_limit_per_minute=0,
         )
     assert len(limiter._buckets) <= 5  # bounded-memory check
     first = await limiter.check(
         key_id="key-other",
-        tenant_id="tenant-a",
+        tenant_id="tenant_a",
         key_limit_per_minute=10,
         tenant_limit_per_minute=0,
     )
     second = await limiter.check(
         key_id="key-other-2",
-        tenant_id="tenant-a",
+        tenant_id="tenant_a",
         key_limit_per_minute=10,
         tenant_limit_per_minute=0,
     )

@@ -66,7 +66,7 @@ apiVersion: pai/v1
 kind: APIKeyFile
 keys:
   - key_id: key_0123456789abcdef0123456789abcdef
-    tenant_id: tenant-acme
+    tenant_id: tenant_acme
     key_hash: "$argon2id$v=19$m=65536,t=3,p=4$..."
     expires_at: "2027-01-01T00:00:00Z"   # optional, timezone-aware
     revoked: false                         # optional
@@ -77,7 +77,7 @@ keys:
 Validation requirements:
 
 - `key_id` matches `^key_[0-9a-f]{32}$` and is unique in the file.
-- `tenant_id` matches `^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$`.
+- `tenant_id` matches `^tenant_[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$` (for example `tenant_acme` or `tenant_acme-eu`).
 - `key_hash` is a valid Argon2id PHC string. Plaintext key fields are rejected
   as unknown keys.
 - `models` entries are valid aliases and contain no duplicates. An empty list
@@ -107,7 +107,7 @@ A `200` response must be:
 ```json
 {
   "key_id": "key_0123456789abcdef0123456789abcdef",
-  "tenant_id": "tenant-acme",
+  "tenant_id": "tenant_acme",
   "expires_at": "2027-01-01T00:00:00Z",
   "revoked": false,
   "models": ["chat"],
@@ -130,7 +130,7 @@ recording the plaintext in configuration:
 
 ```bash
 ADMIN_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-printf '%s\n' "$ADMIN_TOKEN" | inference-gateway hash-key --tenant-id tenant-admin \
+printf '%s\n' "$ADMIN_TOKEN" | inference-gateway hash-key --tenant_id tenant_admin \
   | python -c 'import sys,yaml; print(yaml.safe_load(sys.stdin)["keys"][0]["key_hash"])'
 ```
 
@@ -194,13 +194,16 @@ in characters without a tokenizer.
 |---|---|---|
 | `enabled` | `false` | Emit usage events. |
 | `url` | none | Required when enabled; base URL. |
+| `api_key` | none | Bearer token sent to the metering ingest endpoint as `Authorization: Bearer ...`. Use `${METERING_API_KEY}` interpolation or a secret-injected environment variable; the value is excluded from repr and logs. |
 | `timeout_seconds` | `2` | Per-delivery-attempt timeout. |
 | `retry_attempts` | `2` | Bounded retries for 429/5xx/transport errors. |
 | `queue_size` | `1000` | Bounded fire-and-forget queue. |
 | `emit_usage_unavailable` | `true` | Emit an event with `usage_status: unavailable` when upstream usage is absent. |
 
 Deliveries go to `POST {url}/v1/events` (or the URL unchanged if it already
-ends in `/v1/events`). Events are idempotent by `event_id`; retries reuse it.
+ends in `/v1/events`) with the configured ingest bearer token. Events are
+idempotent by `event_id`; retries reuse it. Event `status` uses
+`success | failed | cancelled`, matching the usage-metering contract.
 Failures are logged and counted but never change the client response. The
 gateway drains the queue for up to the shutdown grace period, capped at 10s.
 

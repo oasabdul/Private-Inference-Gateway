@@ -97,6 +97,7 @@ class GatewayRuntime:
                 queue_size=config.spec.metering.queue_size,
                 emit_usage_unavailable=config.spec.metering.emit_usage_unavailable,
                 metrics=self.metrics,
+                api_key=config.spec.metering.api_key,
             )
 
         self.upstream_client = httpx.AsyncClient(

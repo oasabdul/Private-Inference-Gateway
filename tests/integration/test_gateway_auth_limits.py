@@ -116,7 +116,7 @@ async def test_security_service_mode_success_and_fail_closed(tmp_path: Path) -> 
             200,
             json={
                 "key_id": "key_0123456789abcdef0123456789abcdef",
-                "tenant_id": "tenant-secure",
+                "tenant_id": "tenant_secure",
                 "models": ["chat"],
                 "rate_limit_per_minute": 100,
                 "expires_at": "2035-01-01T00:00:00Z",
@@ -143,7 +143,7 @@ async def test_security_service_mode_success_and_fail_closed(tmp_path: Path) -> 
             "pai_gateway_requests_total",
             model="chat",
             status="200",
-            tenant="tenant-secure",
+            tenant="tenant_secure",
         ) == 1.0
     assert security_calls == 1
 
@@ -195,15 +195,15 @@ async def test_key_rate_limit_headers_and_metrics(tmp_path: Path) -> None:
         assert third.headers["X-RateLimit-Remaining"] == "0"
         metrics = (await client.get("/metrics")).text
         assert sample_value(
-            metrics, "pai_gateway_rate_limited_total", tenant="tenant-test"
+            metrics, "pai_gateway_rate_limited_total", tenant="tenant_test"
         ) == 1.0
     assert len(STATE.requests) == 2
 
 
 @pytest.mark.asyncio
 async def test_tenant_rate_limit_spans_keys(tmp_path: Path) -> None:
-    first_token, first = make_key(tenant_id="tenant-shared", rate_limit_per_minute=100)
-    second_token, second = make_key(tenant_id="tenant-shared", rate_limit_per_minute=100)
+    first_token, first = make_key(tenant_id="tenant_shared", rate_limit_per_minute=100)
+    second_token, second = make_key(tenant_id="tenant_shared", rate_limit_per_minute=100)
     config = make_config(tmp_path, keys=[first, second], tenant_rate_limit=2)
     async with gateway_context(config) as (client, _):
         one = await client.post(

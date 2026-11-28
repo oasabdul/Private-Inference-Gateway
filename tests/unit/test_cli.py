@@ -28,7 +28,7 @@ def test_hash_key_reads_stdin_and_never_echoes_it() -> None:
     secret = "sk-cli-secret-value"
     result = CliRunner().invoke(
         cli,
-        ["hash-key", "--tenant-id", "tenant-test", "--models", "chat"],
+        ["hash-key", "--tenant_id", "tenant_test", "--models", "chat"],
         input=f"{secret}\n",
     )
     assert result.exit_code == 0, result.output
@@ -36,7 +36,7 @@ def test_hash_key_reads_stdin_and_never_echoes_it() -> None:
     document = yaml.safe_load(result.output)
     key_file = APIKeyFile.model_validate(document)
     record = key_file.keys[0]
-    assert record.tenant_id == "tenant-test"
+    assert record.tenant_id == "tenant_test"
     assert record.key_hash.startswith("$argon2id$")
     assert KeyStore([record]).verify(secret).key_id == record.key_id
 
@@ -46,7 +46,7 @@ def test_hash_key_writes_private_file_without_plaintext(tmp_path: Path) -> None:
     output = tmp_path / "keys.yaml"
     result = CliRunner().invoke(
         cli,
-        ["hash-key", "--tenant-id", "tenant-test", "--output", str(output)],
+        ["hash-key", "--tenant_id", "tenant_test", "--output", str(output)],
         input=f"{secret}\n",
     )
     assert result.exit_code == 0, result.output
@@ -64,7 +64,7 @@ def test_hash_key_refuses_to_overwrite_without_force(tmp_path: Path) -> None:
     output.write_text("existing")
     result = CliRunner().invoke(
         cli,
-        ["hash-key", "--tenant-id", "tenant-test", "--output", str(output)],
+        ["hash-key", "--tenant_id", "tenant_test", "--output", str(output)],
         input="secret\n",
     )
     assert result.exit_code == 1
@@ -73,10 +73,10 @@ def test_hash_key_refuses_to_overwrite_without_force(tmp_path: Path) -> None:
 
 
 def test_hash_key_rejects_invalid_tenant_without_echoing_key() -> None:
-    secret = "sk-invalid-tenant-secret"
+    secret = "sk-invalid-tenant_secret"
     result = CliRunner().invoke(
         cli,
-        ["hash-key", "--tenant-id", "Tenant_Bad"],
+        ["hash-key", "--tenant_id", "Tenant_Bad"],
         input=f"{secret}\n",
     )
     assert result.exit_code == 1
