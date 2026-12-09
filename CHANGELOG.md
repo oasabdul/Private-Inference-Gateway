@@ -16,6 +16,12 @@ All notable changes are documented here. The format follows
   read from the upstream response and never estimated, so metering reports
   `usage_status: partial` when only `prompt_tokens` is present.
 
+### Security
+
+- Added regression coverage for the security-service authentication cache: a
+  cached entry is rejected once its credential expiry passes, without another
+  request to the security service.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

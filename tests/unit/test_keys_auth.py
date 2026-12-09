@@ -8,6 +8,7 @@ import httpx
 import pytest
 import respx
 
+import private_inference_gateway.security.auth as auth_module
 from private_inference_gateway.security.auth import (
     AdminAuthenticator,
     AuthFailure,
@@ -243,6 +244,42 @@ async def test_security_service_invalid_or_expired_response() -> None:
         await revoked.authenticate("Bearer token", "req_test")
     assert excinfo.value.status_code == 401
     await revoked.aclose()
+
+
+@pytest.mark.asyncio
+async def test_security_service_cached_expiry_is_rechecked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(200, json=_security_body(expires_at="2035-01-01T00:00:00Z"))
+
+    authenticator = SecurityServiceAuthenticator(
+        "http://security.test",
+        timeout_seconds=1,
+        cache_ttl_seconds=60,
+        transport=httpx.MockTransport(handler),
+    )
+    context = await authenticator.authenticate("Bearer cached-token", "req_one")
+    assert context.expires_at is not None
+    assert calls == 1
+
+    class _Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):  # type: ignore[override]
+            return cls(2036, 1, 1, tzinfo=UTC)
+
+    monkeypatch.setattr(auth_module, "datetime", _Clock)
+    with pytest.raises(AuthFailure) as excinfo:
+        await authenticator.authenticate("Bearer cached-token", "req_two")
+
+    assert excinfo.value.status_code == 401
+    assert excinfo.value.reason == "expired"
+    assert calls == 1, "an expired cached entry must not call the security service"
+    await authenticator.aclose()
 
 
 @pytest.mark.asyncio
