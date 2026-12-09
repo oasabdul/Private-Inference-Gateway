@@ -36,6 +36,15 @@ Python 3.11+ is required. If you change dependencies, run `uv lock` and commit
 ## Code style
 
 - `ruff check .` and `mypy src` must pass.
+- Optional pre-commit hooks run the same Ruff lint and format checks before
+  each commit:
+  ```bash
+  uv pip install pre-commit
+  uv run pre-commit install
+  uv run pre-commit run --all-files
+  ```
+  The hooks do not replace CI; run the full verification commands before
+  opening a pull request.
 - Keep the gateway a pass-through. Do not add provider-specific translation that
   duplicates LiteLLM without an explicit design and tests.
 - Fail closed for authentication and rate-limit backend outages.
