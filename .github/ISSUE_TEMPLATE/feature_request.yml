@@ -1,0 +1,65 @@
+name: Feature request
+description: Propose a capability or behavior change for the gateway
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project is an OpenAI-compatible gateway, not an inference server or
+        a provider-translation layer. Describe the problem before the solution.
+        For security issues, follow SECURITY.md instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What operational or client problem are you trying to solve?
+      placeholder: A clear description of the limitation and who it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the API, configuration, CLI, or deployment change you want.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing configuration, upstream features, or external tooling that could work today.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Authentication and keys
+        - Routing and health checks
+        - Rate limiting and limits
+        - Streaming and proxying
+        - Metering and metrics
+        - Configuration and CLI
+        - Deployment and packaging
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Upstream runtime (vLLM, SGLang, LiteLLM, other), scale, and constraints.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and documentation for duplicates.
+          required: true
+        - label: This request does not require committing credentials or model artifacts.
+          required: true
