@@ -24,6 +24,23 @@ def test_version_command() -> None:
     assert "inference-gateway 0.1.0" in result.output
 
 
+def test_hash_key_help_documents_tenant_expiry_and_rate_limit() -> None:
+    result = CliRunner().invoke(cli, ["hash-key", "--help"])
+    assert result.exit_code == 0
+    assert "tenant_<lowercase-slug>" in result.output
+    assert "2027-01-01T00:00:00Z" in result.output
+    assert "Per-key request limit" in result.output
+
+
+def test_hash_key_invalid_expiry_reports_expected_format() -> None:
+    result = CliRunner().invoke(
+        cli, ["hash-key", "--expires-at", "next-week"], input="secret\n"
+    )
+    assert result.exit_code == 1
+    assert "ISO 8601" in result.output
+    assert "2027-01-01T00:00:00Z" in result.output
+
+
 def test_hash_key_reads_stdin_and_never_echoes_it() -> None:
     secret = "sk-cli-secret-value"
     result = CliRunner().invoke(

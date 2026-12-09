@@ -224,7 +224,9 @@ def _parse_expiry(value: str | None) -> datetime | None:
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as exc:
-        raise click.ClickException("--expires-at must be an ISO 8601 timestamp") from exc
+        raise click.ClickException(
+            "--expires-at must be an ISO 8601 timestamp (for example 2027-01-01T00:00:00Z)"
+        ) from exc
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=UTC)
     return parsed.astimezone(UTC)
@@ -258,7 +260,12 @@ def _write_key_file(path: Path, payload: str, *, force: bool) -> None:
     default=None,
     help="Write a complete APIKeyFile YAML document to this path (mode 0600).",
 )
-@click.option("--tenant-id", default="tenant_default", show_default=True)
+@click.option(
+    "--tenant-id",
+    default="tenant_default",
+    show_default=True,
+    help="Tenant identifier in tenant_<lowercase-slug> form.",
+)
 @click.option("--key-id", default=None, help="Defaults to a generated key_<32 hex> id.")
 @click.option(
     "--models",
@@ -266,8 +273,17 @@ def _write_key_file(path: Path, payload: str, *, force: bool) -> None:
     default=None,
     help="Comma-separated model aliases allowed for this key. Omit for all.",
 )
-@click.option("--expires-at", default=None, help="ISO 8601 expiry timestamp.")
-@click.option("--rate-limit-per-minute", type=click.IntRange(1, 1_000_000), default=None)
+@click.option(
+    "--expires-at",
+    default=None,
+    help="ISO 8601 expiry timestamp, for example 2027-01-01T00:00:00Z.",
+)
+@click.option(
+    "--rate-limit-per-minute",
+    type=click.IntRange(1, 1_000_000),
+    default=None,
+    help="Per-key request limit; overrides the gateway default when set.",
+)
 @click.option("--force", is_flag=True, help="Overwrite --output if it exists.")
 def hash_key(
     plaintext_key: str | None,

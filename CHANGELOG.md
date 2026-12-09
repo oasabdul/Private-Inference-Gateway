@@ -16,6 +16,12 @@ All notable changes are documented here. The format follows
   read from the upstream response and never estimated, so metering reports
   `usage_status: partial` when only `prompt_tokens` is present.
 
+### Changed
+
+- `hash-key --help` now documents the tenant identifier format, the expiry
+  timestamp shape, and the per-key rate-limit option; invalid `--expires-at`
+  values report the expected ISO 8601 form.
+
 ### Security
 
 - Added regression coverage for the security-service authentication cache: a
