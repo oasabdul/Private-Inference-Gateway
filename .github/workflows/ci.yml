@@ -47,7 +47,7 @@ jobs:
         run: uv build
       - name: Upload wheel and sdist
         if: matrix.python-version == '3.12'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/*
