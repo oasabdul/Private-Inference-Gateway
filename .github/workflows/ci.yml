@@ -10,10 +10,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -34,7 +39,10 @@ jobs:
       - name: Unit and in-process tests
         run: uv run pytest -m "not integration" -q
       - name: Validate example configuration
-        run: uv run inference-gateway validate --config examples/gateway.yaml
+        run: |
+          uv run inference-gateway validate --config examples/gateway.yaml
+          uv run inference-gateway validate --config examples/gateway-ha.yaml
+          uv run inference-gateway validate --config examples/gateway-litellm.yaml
       - name: Build package
         run: uv build
       - name: Upload wheel and sdist
@@ -48,6 +56,7 @@ jobs:
   docker:
     name: Docker build and compose validation
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Validate Compose file
@@ -58,6 +67,7 @@ jobs:
   dependency-audit:
     name: Dependency audit (advisory)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
