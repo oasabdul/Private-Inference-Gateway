@@ -35,7 +35,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-redis = ["redis>=5.0,<7"]
+redis = ["redis>=5.0,<9"]
 otel = [
   "opentelemetry-api>=1.25,<2",
   "opentelemetry-sdk>=1.25,<2",
